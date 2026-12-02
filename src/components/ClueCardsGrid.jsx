@@ -237,7 +237,7 @@ export default function ClueCardsGrid({
           : isManuallyHidden
             ? `opacity-50 bg-slate-800/40 border-slate-700/50 scale-[0.97] ${canToggle ? 'cursor-pointer hover:border-sky-400/40' : 'cursor-default'}`
             : isTakeBackCard
-              ? `${ownChrome} hover:border-rose-400/70 cursor-pointer`
+              ? `${ownChrome} hover:border-amber-400/80 cursor-pointer`
               : isOwnEntryCard
                 ? `${ownChrome} cursor-text hover:border-amber-400/80`
                 : isOwnCard && waitingDisplay
