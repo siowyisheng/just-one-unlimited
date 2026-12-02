@@ -3067,20 +3067,22 @@ export default function GameRoom() {
     return () => clearTimeout(id);
   }, [trailerEligible]);
 
+  // Start the trailer with sound; browsers block unmuted autoplay until the
+  // user has interacted with the page, so fall back to muted autoplay there
+  // (the native controls let them unmute or pause).
+  const trailerRef = useRef(null);
+  useEffect(() => {
+    const video = trailerRef.current;
+    if (!showTrailer || !video) return;
+    video.muted = false;
+    video.play().catch(() => {
+      video.muted = true;
+      video.play().catch(() => {});
+    });
+  }, [showTrailer]);
+
   return (
     <div className="flex flex-col items-center min-h-screen bg-slate-900 text-slate-100 p-6 pb-14">
-      {showTrailer && (
-        <video
-          className="w-full max-w-4xl aspect-video mb-8 rounded-2xl border border-slate-700 shadow-xl bg-slate-950"
-          src={`${import.meta.env.BASE_URL}trailer.mp4`}
-          aria-label="Gameplay trailer"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-        />
-      )}
       <header className="mb-8 text-center">
         <h1 className="game-title text-4xl">
           Just <span className="keyword-mark">One</span> Unlimited
@@ -3106,6 +3108,19 @@ export default function GameRoom() {
           </button>
         )}
       </header>
+
+      {showTrailer && (
+        <video
+          ref={trailerRef}
+          className="w-full max-w-4xl aspect-video mb-8 rounded-2xl border border-slate-700 shadow-xl bg-slate-950"
+          src={`${import.meta.env.BASE_URL}trailer.mp4`}
+          aria-label="Gameplay trailer"
+          controls
+          loop
+          playsInline
+          preload="auto"
+        />
+      )}
 
       {/* Main Layout Grid */}
       <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-6">
