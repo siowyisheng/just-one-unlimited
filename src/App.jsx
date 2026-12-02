@@ -353,6 +353,9 @@ const LOSS_PHRASES = [
 // Clue-review: delay before READY is clickable (client-local).
 const READY_FOR_GUESSER_DELAY_SECONDS = 3;
 
+// Solo-room trailer: how long the solo state must hold before it appears.
+const TRAILER_SETTLE_MS = 1500;
+
 const guesserTurnStartedAtOf = (word) =>
   typeof word === 'object' && word && typeof word.guesserTurnStartedAt === 'string'
     ? word.guesserTurnStartedAt
@@ -635,6 +638,7 @@ export default function GameRoom() {
   // Past keywords + per-player success stats. board_state is either a legacy
   // array of { text, correct } or { keywords, playerStats } (see parseBoardState).
   const [playedKeywords, setPlayedKeywords] = useState([]);
+  const [trailerSettled, setTrailerSettled] = useState(false);
   const [playerStats, setPlayerStats] = useState({});
   const [guessTimer, setGuessTimer] = useState(DEFAULT_GUESS_TIMER);
   const [clueTimer, setClueTimer] = useState(DEFAULT_CLUE_TIMER);
@@ -3046,8 +3050,37 @@ export default function GameRoom() {
     return lossPhraseRef.current;
   };
 
+  // Solo, fresh room: lead with the gameplay trailer so a first-time host
+  // sees how a round plays before inviting anyone.
+  const trailerEligible =
+    Boolean(sessionId) && !loading && onlinePlayers.length === 1 && playedKeywords.length === 0;
+  const showTrailer = trailerEligible && trailerSettled;
+
+  // Presence can briefly list only this client before peers sync, so wait for
+  // the solo state to hold before showing the trailer (no flash for joiners).
+  useEffect(() => {
+    if (!trailerEligible) {
+      setTrailerSettled(false);
+      return undefined;
+    }
+    const id = setTimeout(() => setTrailerSettled(true), TRAILER_SETTLE_MS);
+    return () => clearTimeout(id);
+  }, [trailerEligible]);
+
   return (
     <div className="flex flex-col items-center min-h-screen bg-slate-900 text-slate-100 p-6 pb-14">
+      {showTrailer && (
+        <video
+          className="w-full max-w-4xl aspect-video mb-8 rounded-2xl border border-slate-700 shadow-xl bg-slate-950"
+          src={`${import.meta.env.BASE_URL}trailer.mp4`}
+          aria-label="Gameplay trailer"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+        />
+      )}
       <header className="mb-8 text-center">
         <h1 className="game-title text-4xl">
           Just <span className="keyword-mark">One</span> Unlimited
