@@ -15,6 +15,7 @@ import FeedbackWidget from './components/FeedbackWidget';
 import VersionChangelogWidget from './components/VersionChangelogWidget';
 import RoomSettings from './components/RoomSettings';
 import PastKeywordsWidget from './components/PastKeywordsFocus';
+import HowToPlay from './components/HowToPlay';
 import { STOCK_KEYWORDS } from './data/stockKeywords';
 import {
   DEFAULT_CLUE_TIMER,
@@ -3120,6 +3121,10 @@ export default function GameRoom() {
           playsInline
           preload="auto"
         />
+      )}
+
+      {showTrailer && (
+        <HowToPlay onCopyLink={copySessionLink} linkCopied={linkCopied} />
       )}
 
       {/* Main Layout Grid */}
