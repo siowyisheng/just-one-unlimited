@@ -46,7 +46,7 @@ export default function VersionChangelogWidget() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`Version ${label} — open changelog`}
-        className="fixed bottom-4 right-4 z-30 px-2 py-1 text-[11px] font-medium tabular-nums tracking-wide text-slate-500 hover:text-slate-300 transition-colors cursor-pointer bg-transparent border-0"
+        className="md:fixed md:bottom-4 md:right-4 z-30 min-h-11 md:min-h-0 px-2 py-1 text-xs md:text-[11px] font-medium tabular-nums tracking-wide text-slate-500 hover:text-slate-300 transition-colors cursor-pointer bg-transparent border-0"
       >
         {label}
       </button>

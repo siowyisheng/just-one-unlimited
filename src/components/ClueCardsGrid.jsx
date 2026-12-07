@@ -252,7 +252,9 @@ export default function ClueCardsGrid({
         const showEnter =
           enteringKeys.has(slotKey) && !isCardBonking && !isLockingIn;
         const enterClass = showEnter ? ' round-enter-card' : '';
-        const cardClass = `clue-card-chrome p-3.5 rounded-xl text-center border select-none relative ${baseChrome}${
+        // Phones: badge sits in its own row above the clue instead of covering it.
+        const hasCornerBadge = isOutOfTime || isManuallyHidden || isExactDup;
+        const cardClass = `clue-card-chrome ${hasCornerBadge ? 'px-3.5 pb-3.5 pt-8 sm:pt-3.5' : 'p-3.5'} rounded-xl text-center border select-none relative ${baseChrome}${
           isCardBonking ? ' clue-card-bonk-shake' : ''
         }${isLockingIn ? ' clue-lock-in' : ''}${enterClass}`;
 
@@ -267,17 +269,17 @@ export default function ClueCardsGrid({
         );
 
         const outOfTimeStatus = isOutOfTime ? (
-          <span className="absolute top-2 right-2 whitespace-nowrap text-[9px] font-extrabold bg-amber-500/15 text-amber-200 border border-amber-500/35 px-1.5 py-0.5 rounded uppercase tracking-wider">
+          <span className="absolute top-2 right-2 whitespace-nowrap text-xs sm:text-[9px] font-extrabold bg-amber-500/15 text-amber-200 border border-amber-500/35 px-1.5 py-0.5 rounded uppercase tracking-wider">
             OUT OF TIME
           </span>
         ) : null;
 
         const statusBadge = isManuallyHidden ? (
-          <span className="absolute top-2 right-2 text-[9px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40 px-1.5 py-0.5 rounded uppercase tracking-wider">
+          <span className="absolute top-2 right-2 text-xs sm:text-[9px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40 px-1.5 py-0.5 rounded uppercase tracking-wider">
             HIDDEN
           </span>
         ) : isExactDup ? (
-          <span className="absolute top-2 right-2 text-[9px] font-extrabold bg-slate-500/20 text-slate-300 border border-slate-500/40 px-1.5 py-0.5 rounded uppercase tracking-wider">
+          <span className="absolute top-2 right-2 text-xs sm:text-[9px] font-extrabold bg-slate-500/20 text-slate-300 border border-slate-500/40 px-1.5 py-0.5 rounded uppercase tracking-wider">
             DUPLICATE
           </span>
         ) : null;

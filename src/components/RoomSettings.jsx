@@ -135,7 +135,7 @@ export default function RoomSettings({
 
   return (
     <>
-      <div ref={menuRef} className="fixed top-4 right-4 z-40">
+      <div ref={menuRef} className="absolute md:fixed top-3 right-3 md:top-4 md:right-4 z-40">
         <button
           type="button"
           aria-label="Settings"
@@ -147,7 +147,7 @@ export default function RoomSettings({
               return !open;
             });
           }}
-          className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-600/80 bg-slate-800/90 text-slate-300 hover:text-slate-100 hover:border-slate-500 hover:bg-slate-700 shadow-lg backdrop-blur-sm transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center w-11 h-11 md:w-10 md:h-10 rounded-xl border border-slate-600/80 bg-slate-800/90 text-slate-300 hover:text-slate-100 hover:border-slate-500 hover:bg-slate-700 shadow-lg backdrop-blur-sm transition-colors cursor-pointer"
         >
           <GearIcon />
         </button>
@@ -166,7 +166,7 @@ export default function RoomSettings({
                       aria-expanded={open}
                       aria-label={timerAria(row.label, value)}
                       onClick={() => setOptionsFor((current) => (current === row.target ? null : row.target))}
-                      className="inline-flex items-center justify-center min-w-12 px-2 py-1 rounded-lg bg-slate-900 border border-slate-600 text-sm font-bold text-amber-300 hover:border-amber-400/70 transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center min-w-12 min-h-11 md:min-h-0 px-2 py-1 rounded-lg bg-slate-900 border border-slate-600 text-sm font-bold text-amber-300 hover:border-amber-400/70 transition-colors cursor-pointer"
                     >
                       <TimerFace value={value} className={value === 'infinity' ? 'w-5 h-5' : ''} />
                     </button>
@@ -190,7 +190,7 @@ export default function RoomSettings({
                               setMenuOpen(false);
                               onPropose(row.target, option);
                             }}
-                            className={`inline-flex items-center justify-center px-2 py-1.5 rounded-lg text-sm font-bold transition-colors ${
+                            className={`inline-flex items-center justify-center min-h-11 md:min-h-0 px-2 py-1.5 rounded-lg text-sm font-bold transition-colors ${
                               current
                                 ? 'bg-slate-900 text-amber-300 border border-amber-500/40 cursor-default'
                                 : disabled

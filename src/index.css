@@ -575,3 +575,10 @@ code {
     animation-delay: 0ms !important;
   }
 }
+
+/* Phones: shrink the title with the screen so it clears the settings gear. */
+@media (max-width: 767px) {
+  h1.game-title {
+    font-size: min(36px, calc((100vw - 120px) / 9.2));
+  }
+}

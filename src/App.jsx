@@ -16,6 +16,7 @@ import VersionChangelogWidget from './components/VersionChangelogWidget';
 import RoomSettings from './components/RoomSettings';
 import PastKeywordsWidget from './components/PastKeywordsFocus';
 import HowToPlay from './components/HowToPlay';
+import PlayerStrip from './components/PlayerStrip';
 import { STOCK_KEYWORDS } from './data/stockKeywords';
 import {
   DEFAULT_CLUE_TIMER,
@@ -34,16 +35,36 @@ import {
   voteReachesThreshold,
 } from './guessTimer';
 
-/** Mid-round sibling card: keyword entry below the phase card (no status ping). */
+/**
+ * Mid-round sibling card: keyword entry below the phase card (no status ping).
+ * Phones start collapsed to one "+ Add keywords" button so the round stays
+ * compact; md+ always shows the entry.
+ */
 function AddMoreKeywordsCard(props) {
+  const [expanded, setExpanded] = useState(false);
+  const panelId = useId();
   return (
-    <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6 flex flex-col gap-6 shadow-xl">
-      <div className="flex items-center border-b border-slate-700 pb-4">
+    <div className="bg-slate-800 border border-slate-700 rounded-2xl p-4 md:p-6 flex flex-col gap-6 shadow-xl">
+      <button
+        type="button"
+        onClick={() => setExpanded((open) => !open)}
+        aria-expanded={expanded}
+        aria-controls={panelId}
+        className="md:hidden flex items-center justify-between min-h-11 w-full text-sm font-bold text-slate-300 uppercase tracking-wider cursor-pointer"
+      >
+        <span>+ Add keywords</span>
+        <svg className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+      <div className="hidden md:flex items-center border-b border-slate-700 pb-4">
         <span className="text-sm font-bold text-slate-300 uppercase tracking-wider">
           ADD MORE KEYWORDS
         </span>
       </div>
-      <WordSubmissionWidget {...props} />
+      <div id={panelId} className={expanded ? 'block' : 'hidden md:block'}>
+        <WordSubmissionWidget {...props} />
+      </div>
     </div>
   );
 }
@@ -567,7 +588,7 @@ const statPercent = (numerator, denominator) => {
 
 // Shared by every PLAYERS success % — differ only via colorClass (sky vs amber).
 const PLAYER_STAT_PCT_CLASS =
-  'inline-flex items-center align-middle border-0 bg-transparent p-0 m-0 cursor-help text-[10px] font-semibold leading-none tabular-nums';
+  'inline-flex items-center align-middle border-0 bg-transparent p-0 m-0 cursor-help text-xs sm:text-[10px] font-semibold leading-none tabular-nums';
 
 /** Small % with hover title + tap-to-reveal label (mobile).
  *  Hide only when value is null (no denominator). value 0 renders as "0%". */
@@ -606,7 +627,7 @@ function PlayerStatPct({ value, label, colorClass }) {
       {showTip && (
         <span
           role="tooltip"
-          className="absolute left-1/2 -translate-x-1/2 bottom-full mb-1 z-20 whitespace-nowrap rounded bg-slate-950 px-1.5 py-0.5 text-[9px] font-medium text-slate-200 shadow-lg pointer-events-none"
+          className="absolute left-1/2 -translate-x-1/2 bottom-full mb-1 z-20 whitespace-nowrap rounded bg-slate-950 px-1.5 py-0.5 text-xs sm:text-[9px] font-medium text-slate-200 shadow-lg pointer-events-none"
         >
           {label}
         </span>
@@ -1665,7 +1686,7 @@ export default function GameRoom() {
       .single();
 
     if (error || !data) {
-      alert('Session expired or not found. Redirecting to a new game session...');
+      alert('Room expired or not found. Taking you to a new room...');
       // Clear URL param and auto-create a new session if link is dead/expired
       window.history.pushState({}, '', window.location.pathname);
       createNewSession();
@@ -3083,7 +3104,7 @@ export default function GameRoom() {
   }, [showTrailer]);
 
   return (
-    <div className="flex flex-col items-center min-h-screen bg-slate-900 text-slate-100 p-6 pb-14">
+    <div className="relative flex flex-col items-center min-h-screen bg-slate-900 text-slate-100 p-6 pb-6 md:pb-14">
       <header className="mb-8 text-center">
         <h1 className="game-title text-4xl">
           Just <span className="keyword-mark">One</span> Unlimited
@@ -3092,9 +3113,9 @@ export default function GameRoom() {
           <button
             type="button"
             onClick={copySessionLink}
-            aria-label={linkCopied ? 'Session link copied' : 'Copy session link'}
-            title={linkCopied ? 'Link copied' : 'Copy session link'}
-            className="mt-2 inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-slate-800 text-sm font-mono tracking-wide cursor-pointer transition-colors"
+            aria-label={linkCopied ? 'Room link copied' : 'Copy room link'}
+            title={linkCopied ? 'Link copied' : 'Copy room link'}
+            className="mt-2 inline-flex items-center gap-1.5 min-h-11 md:min-h-0 px-3 md:px-2 py-1 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-slate-800 text-sm font-mono tracking-wide cursor-pointer transition-colors"
           >
             <span className="whitespace-nowrap">{linkCopied ? 'Link Copied!' : sessionId.slice(0, 8)}</span>
             {linkCopied ? (
@@ -3125,6 +3146,17 @@ export default function GameRoom() {
 
       {showTrailer && (
         <HowToPlay onCopyLink={copySessionLink} linkCopied={linkCopied} />
+      )}
+
+      {(gameStatus === 'in_round' || gameStatus === 'guesser_turn') && (
+        <div className="w-full max-w-4xl md:hidden">
+          <PlayerStrip
+            players={onlinePlayers}
+            guesserKey={currentGuesserId}
+            myKey={CLIENT_ID}
+            targetId="players-panel"
+          />
+        </div>
       )}
 
       {/* Main Layout Grid */}
@@ -3221,17 +3253,17 @@ export default function GameRoom() {
                   {/* Guesser Input Form (Only visible to the Guesser) */}
                   {isGuesser && (
                     <div className="flex flex-col gap-3 w-full">
-                      <form onSubmit={handleGuessSubmit} className="flex w-full">
+                      <form onSubmit={handleGuessSubmit} className="flex flex-col sm:flex-row gap-2 sm:gap-0 w-full">
                         <input
                           type="text"
                           value={guessInput}
                           onChange={(e) => setGuessInput(e.target.value.replace(/\s+/g, '').toUpperCase())}
                           aria-label="Guess keyword"
-                          className={`flex-1 min-w-0 text-center bg-slate-800 border border-slate-600 border-r-0 rounded-l-xl rounded-r-none px-3 py-3 focus:outline-none focus:border-amber-400 uppercase ${keywordClass}`}
+                          className={`flex-1 min-w-0 text-center bg-slate-800 border border-slate-600 sm:border-r-0 rounded-xl sm:rounded-l-xl sm:rounded-r-none px-3 py-3 focus:outline-none focus:border-amber-400 uppercase ${keywordClass}`}
                         />
                         <button
                           type="submit"
-                          className="px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-r-xl rounded-l-none transition-all cursor-pointer whitespace-nowrap shadow-md active:scale-95"
+                          className="px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl sm:rounded-r-xl sm:rounded-l-none transition-all cursor-pointer whitespace-nowrap shadow-md active:scale-95"
                         >
                           GUESS KEYWORD
                         </button>
@@ -3249,7 +3281,7 @@ export default function GameRoom() {
                           aria-controls="give-up-menu"
                           aria-haspopup="menu"
                           aria-label="More options"
-                          className="px-2 py-1 text-sm font-semibold leading-none text-slate-500 hover:text-slate-300 transition-colors cursor-pointer touch-manipulation focus:outline-none focus-visible:text-slate-300"
+                          className="min-w-11 min-h-11 md:min-w-0 md:min-h-0 px-2 py-1 text-sm font-semibold leading-none text-slate-500 hover:text-slate-300 transition-colors cursor-pointer touch-manipulation focus:outline-none focus-visible:text-slate-300"
                         >
                           ⋯
                         </button>
@@ -3269,7 +3301,7 @@ export default function GameRoom() {
                               setGiveUpMenuOpen(false);
                               setShowGiveUpConfirm(true);
                             }}
-                            className="whitespace-nowrap px-2 py-1 text-xs font-medium text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
+                            className="whitespace-nowrap min-h-11 md:min-h-0 px-3 md:px-2 py-1 text-xs font-medium text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
                           >
                             Give up
                           </button>
@@ -3543,7 +3575,7 @@ export default function GameRoom() {
                           <button
                             type="button"
                             onClick={handleSkipKeyword}
-                            className="whitespace-nowrap rounded-md border border-slate-700/70 bg-slate-950/95 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-slate-500 shadow-lg backdrop-blur-sm transition-colors hover:border-slate-600 hover:text-slate-200 cursor-pointer"
+                            className="whitespace-nowrap rounded-md border border-slate-700/70 bg-slate-950/95 min-h-11 md:min-h-0 px-3 md:px-2.5 py-1 text-xs md:text-[11px] font-medium uppercase tracking-wider text-slate-500 shadow-lg backdrop-blur-sm transition-colors hover:border-slate-600 hover:text-slate-200 cursor-pointer"
                           >
                             SKIP KEYWORD
                           </button>
@@ -3707,7 +3739,7 @@ export default function GameRoom() {
 
         {/* Players column */}
         <div className="flex flex-col gap-6">
-          <div className="bg-slate-800 border border-slate-700 rounded-xl p-5 flex flex-col h-fit">
+          <div id="players-panel" className="scroll-mt-4 bg-slate-800 border border-slate-700 rounded-xl p-5 flex flex-col h-fit">
             <div className="text-sm font-semibold mb-4 text-slate-200 flex items-center gap-2">
               <span className="uppercase">Players ({onlinePlayers.length})</span>
             </div>
@@ -3744,7 +3776,7 @@ export default function GameRoom() {
                             handleSaveUsername(tempName);
                           }
                         }}
-                        className="w-full bg-slate-900 text-amber-300 px-3 py-2 rounded-lg border-2 border-amber-400 focus:outline-none text-sm font-medium shadow-inner"
+                        className="w-full bg-slate-900 text-amber-300 px-3 py-2 rounded-lg border-2 border-amber-400 focus:outline-none text-base md:text-sm font-medium shadow-inner"
                       />
                     ) : (
                       <div
@@ -3797,7 +3829,7 @@ export default function GameRoom() {
                             </span>
                           )}
                           {isGuesserPlayer && (
-                            <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded">
+                            <span className="text-xs sm:text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded">
                               Guesser
                             </span>
                           )}
@@ -3820,14 +3852,6 @@ export default function GameRoom() {
           />
         </div>
       </div>
-      <a
-        href="https://boardgamegeek.com/boardgame/254640/just-one"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-3 left-1/2 z-20 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 text-center text-xs italic leading-relaxed text-slate-400/60 underline-offset-2 hover:text-slate-200 hover:underline"
-      >
-        based on Just One designed by Ludovic Roudy & Bruno Sautter
-      </a>
 
       <RoomSettings
         guessTimer={guessTimer}
@@ -3839,8 +3863,22 @@ export default function GameRoom() {
         onPropose={proposeRoomTimer}
         onCastVote={castTimerVote}
       />
-      <FeedbackWidget />
-      <VersionChangelogWidget />
+      {/* Phones: credit, feedback and version sit at the end of the page.
+          Desktop: `contents` lets each keep its own fixed corner. */}
+      <footer className="mt-auto pt-10 w-full flex flex-col items-center gap-2 md:contents">
+        <a
+          href="https://boardgamegeek.com/boardgame/254640/just-one"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="md:fixed md:bottom-3 md:left-1/2 z-20 md:w-max max-w-[calc(100%-2rem)] md:-translate-x-1/2 text-center text-xs italic leading-relaxed text-slate-400/60 underline-offset-2 hover:text-slate-200 hover:underline"
+        >
+          based on Just One designed by Ludovic Roudy & Bruno Sautter
+        </a>
+        <div className="flex items-center gap-3 md:contents">
+          <FeedbackWidget />
+          <VersionChangelogWidget />
+        </div>
+      </footer>
 
       {showGiveUpConfirm && (
         <div
