@@ -76,7 +76,7 @@ export default function WordSubmissionWidget({
                             const displayLabel = isMasked ? '?' : wordText;
 
                             const authorLabel = !isMasked && author ? (
-                                <span className="text-[10px] text-slate-400 italic tracking-normal">
+                                <span className="text-xs sm:text-[10px] text-slate-400 italic tracking-normal">
                                     ({author})
                                 </span>
                             ) : null;
@@ -89,7 +89,7 @@ export default function WordSubmissionWidget({
                                         onClick={() => onRemoveWord(idx)}
                                         aria-label={isMasked ? 'Remove hidden keyword' : `Remove ${wordText}`}
                                         title="Remove this keyword"
-                                        className="bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-600/60 hover:border-rose-400/70 tracking-normal select-none cursor-pointer transition-colors"
+                                        className="min-h-11 md:min-h-0 bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-600/60 hover:border-rose-400/70 tracking-normal select-none cursor-pointer transition-colors"
                                     >
                                         <span className="text-sm font-extrabold text-amber-500">{displayLabel}</span>
                                     </button>

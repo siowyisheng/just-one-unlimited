@@ -29,27 +29,33 @@ export default function HowToPlay({ onCopyLink, linkCopied }) {
       >
         How to play
       </p>
-      <ol className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {/* Phones: compact numbered lines (title + body on one line, no cards).
+          sm+: three cards side by side. */}
+      <ol className="flex flex-col gap-3 sm:grid sm:grid-cols-3">
         {STEPS.map((step, i) => (
           <li
             key={step.title}
-            className="flex items-start gap-3 text-left bg-slate-800 border border-slate-700 rounded-2xl p-4 shadow-xl"
+            className="flex items-start gap-3 text-left sm:bg-slate-800 sm:border sm:border-slate-700 sm:rounded-2xl sm:p-4 sm:shadow-xl"
           >
             <span
               aria-hidden="true"
-              className="shrink-0 w-8 h-8 rounded-full bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center"
+              className="shrink-0 w-6 h-6 sm:w-8 sm:h-8 text-sm sm:text-base rounded-full bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center"
             >
               {i + 1}
             </span>
-            <div className="min-w-0 flex flex-col gap-1">
-              <h3 className="font-bold text-slate-100">{step.title}</h3>
-              <p className="text-sm text-slate-400">{step.body}</p>
+            <div className="min-w-0 sm:flex sm:flex-col sm:gap-1">
+              <h3 className="inline sm:block font-bold text-slate-100">
+                {step.title}
+                {/* Phones read title and body as one sentence. */}
+                <span className="sm:hidden">{/[!?.]$/.test(step.title) ? '' : '.'} </span>
+              </h3>
+              <p className="inline sm:block text-sm text-slate-400">{step.body}</p>
               {i === 0 && (
                 <button
                   type="button"
                   onClick={onCopyLink}
                   aria-live="polite"
-                  className={`mt-2 self-start px-3 py-1.5 rounded-lg text-sm font-bold transition-colors cursor-pointer ${
+                  className={`mt-2 flex sm:inline-flex self-start items-center min-h-11 sm:min-h-0 px-3 py-1.5 rounded-lg text-sm font-bold transition-colors cursor-pointer ${
                     linkCopied
                       ? 'bg-emerald-500 text-slate-950'
                       : 'bg-amber-500 hover:bg-amber-400 text-slate-950'

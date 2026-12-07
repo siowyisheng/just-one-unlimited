@@ -154,7 +154,7 @@ export default function FeedbackWidget() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="fixed bottom-4 left-4 z-30 px-3 py-2 rounded-lg border border-slate-600/80 bg-slate-800/90 text-slate-300 hover:text-slate-100 hover:border-slate-500 hover:bg-slate-700 text-xs font-bold uppercase tracking-wider shadow-lg backdrop-blur-sm transition-colors cursor-pointer"
+        className="md:fixed md:bottom-4 md:left-4 z-30 min-h-11 md:min-h-0 px-3 py-2 rounded-lg border border-slate-600/80 bg-slate-800/90 text-slate-300 hover:text-slate-100 hover:border-slate-500 hover:bg-slate-700 text-xs font-bold uppercase tracking-wider shadow-lg backdrop-blur-sm transition-colors cursor-pointer"
       >
         Feedback
       </button>
@@ -185,7 +185,7 @@ export default function FeedbackWidget() {
                 type="button"
                 onClick={close}
                 aria-label="Close feedback"
-                className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition-colors cursor-pointer"
+                className="shrink-0 rounded-lg p-2.5 md:p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition-colors cursor-pointer"
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -237,7 +237,7 @@ export default function FeedbackWidget() {
                       placeholder="What happened, or what would help?"
                       aria-invalid={fieldError ? 'true' : 'false'}
                       aria-describedby={fieldError ? 'feedback-field-error' : undefined}
-                      className={`w-full resize-y min-h-[6rem] rounded-xl bg-slate-900 border px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none transition-colors ${
+                      className={`w-full resize-y min-h-[6rem] rounded-xl bg-slate-900 border px-3 py-2.5 text-base md:text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none transition-colors ${
                         fieldError && !message.trim()
                           ? 'border-rose-500 focus:border-rose-400'
                           : 'border-slate-600 focus:border-amber-400'
@@ -253,7 +253,7 @@ export default function FeedbackWidget() {
                       {CATEGORIES.map((opt) => (
                         <label
                           key={opt.value}
-                          className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-sm cursor-pointer transition-colors ${
+                          className={`flex items-center gap-2.5 rounded-lg border px-3 py-3 md:py-2 text-sm cursor-pointer transition-colors ${
                             category === opt.value
                               ? 'border-amber-500/50 bg-amber-500/10 text-amber-200'
                               : 'border-slate-700 bg-slate-900/50 text-slate-300 hover:border-slate-600'
@@ -288,7 +288,7 @@ export default function FeedbackWidget() {
                         if (fieldError) setFieldError('');
                       }}
                       placeholder="so we can follow up"
-                      className="w-full rounded-xl bg-slate-900 border border-slate-600 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
+                      className="w-full rounded-xl bg-slate-900 border border-slate-600 px-3 py-2.5 text-base md:text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
                     />
                   </div>
 
